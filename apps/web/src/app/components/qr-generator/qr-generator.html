@@ -1,0 +1,75 @@
+<div class="qr-container">
+  <div class="qr-config">
+    <div class="tabs">
+      <button [class.active]="activeTab === 'url'" (click)="activeTab = 'url'">URL/Text</button>
+      <button [class.active]="activeTab === 'whatsapp'" (click)="activeTab = 'whatsapp'">WhatsApp</button>
+      <button [class.active]="activeTab === 'wifi'" (click)="activeTab = 'wifi'">Wi-Fi</button>
+      <button [class.active]="activeTab === 'pix'" (click)="activeTab = 'pix'">Pix</button>
+    </div>
+
+    <div class="form-content">
+      <app-qr-form-url *ngIf="activeTab === 'url'" (valueChange)="onValueChange($event)"></app-qr-form-url>
+      <app-qr-form-whatsapp *ngIf="activeTab === 'whatsapp'" (valueChange)="onValueChange($event)"></app-qr-form-whatsapp>
+      <app-qr-form-wifi *ngIf="activeTab === 'wifi'" (valueChange)="onValueChange($event)"></app-qr-form-wifi>
+      <app-qr-form-pix *ngIf="activeTab === 'pix'" (valueChange)="onValueChange($event)"></app-qr-form-pix>
+    </div>
+
+    <div class="options">
+      <h3>Options</h3>
+      <div class="option-group">
+        <label>Size: {{options.size}}px</label>
+        <input type="range" [(ngModel)]="options.size" min="100" max="1000" step="10" (ngModelChange)="updateQr()">
+      </div>
+      <div class="option-group">
+        <label>Margin: {{options.margin}}</label>
+        <input type="number" [(ngModel)]="options.margin" min="0" max="20" (ngModelChange)="updateQr()">
+      </div>
+      <div class="option-group">
+        <label>Foreground Color</label>
+        <input type="color" [(ngModel)]="options.color.dark" (ngModelChange)="updateQr()">
+      </div>
+      <div class="option-group">
+        <label>Background Color</label>
+        <input type="color" [(ngModel)]="options.color.light" (ngModelChange)="updateQr()">
+      </div>
+    </div>
+
+    <app-adsense [isPro]="isPro"></app-adsense>
+  </div>
+
+  <div class="qr-preview-section">
+    <div class="qr-preview">
+      <img *ngIf="qrDataUrl" [src]="qrDataUrl" alt="QR Code Preview">
+      <div *ngIf="!qrDataUrl" class="placeholder">Enter data to generate QR</div>
+    </div>
+
+    <div class="actions">
+      <button class="btn-primary" [disabled]="!qrValue" (click)="downloadPng()">Download PNG</button>
+      <button class="btn-secondary" [disabled]="!qrValue" (click)="downloadSvg()">
+        Download SVG <span *ngIf="!isPro" class="pro-badge">PRO</span>
+      </button>
+    </div>
+
+    <div *ngIf="!isPro" class="pro-teaser">
+      <p>Want higher quality SVG or custom logos?</p>
+      <a routerLink="/pricing" class="btn-upgrade">Go PRO now</a>
+    </div>
+  </div>
+</div>
+
+<!-- PRO Modal -->
+<div class="modal-backdrop" *ngIf="showProModal" (click)="closeModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <h2>Premium Feature</h2>
+    <p>SVG export is only available for PRO users.</p>
+    <ul>
+      <li>✅ Unlimited SVG exports</li>
+      <li>✅ Logo overlay on QR codes</li>
+      <li>✅ Ad-free experience</li>
+    </ul>
+    <div class="modal-actions">
+      <button (click)="closeModal()">Maybe later</button>
+      <a routerLink="/pricing" class="btn-primary" (click)="closeModal()">See Pricing</a>
+    </div>
+  </div>
+</div>
